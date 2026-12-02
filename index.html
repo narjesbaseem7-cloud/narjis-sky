@@ -1,0 +1,2146 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سماء ميلادي — المرصد الفلكي الملكي</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&family=Tajawal:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  --bg:#031214;
+  --bg2:#092b30;
+  --card:rgba(7,30,36,.58);
+  --card-strong:rgba(5,22,28,.84);
+  --ink:#f2fffb;
+  --dim:#98d3c9;
+  --gold:#4be3b5;
+  --gold-bright:#d8fff2;
+  --gold-deep:#158a6c;
+  --accent-sky:#58c8ff;
+  --accent-star:#ffe885;
+  --line:rgba(75,227,181,.34);
+  --line-strong:rgba(120,255,214,.72);
+  --glow:0 22px 60px rgba(1,12,15,.72), 0 0 42px rgba(75,227,181,.18);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,system-ui,sans-serif;scroll-behavior:smooth}
+body{
+  min-height:100vh;
+  background:
+    radial-gradient(72% 54% at 16% 14%, rgba(22,168,134,.32), transparent 72%),
+    radial-gradient(62% 50% at 86% 20%, rgba(56,189,248,.22), transparent 72%),
+    radial-gradient(52% 46% at 64% 84%, rgba(255,228,110,.14), transparent 75%),
+    radial-gradient(95% 75% at 50% 42%, rgba(7,38,44,.92), rgba(2,13,16,.98) 82%) fixed;
+}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+
+/* الإطار العريض ليظهر كاملاً بعرض الشاشة */
+.shell{
+  position:relative;z-index:1;
+  max-width:1340px;
+  margin:0 auto;
+  padding:calc(16px + env(safe-area-inset-top,0px)) 24px calc(56px + env(safe-area-inset-bottom,0px));
+}
+
+/* الشريط العلوي المدمج */
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:12px 22px;
+  margin-bottom:20px;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:24px;
+  backdrop-filter:blur(16px);
+  box-shadow:var(--glow);
+}
+.brand{display:flex;align-items:center;gap:12px;text-align:right}
+.brand-emblem{
+  width:36px;height:36px;border-radius:50%;
+  display:grid;place-items:center;
+  background:radial-gradient(circle at 30% 30%, #fff6c2, var(--gold) 58%, var(--gold-deep));
+  color:#04241d;font-size:16px;font-weight:800;
+  box-shadow:0 0 24px rgba(75,227,181,.45), 0 0 12px rgba(255,232,133,.35);
+}
+.brand-title{font-family:"Aref Ruqaa",serif;font-size:24px;color:var(--gold-bright);line-height:1.1}
+.brand-sub{font-size:12px;color:var(--dim);display:block;margin-top:2px}
+
+.controls-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,button{font:inherit;font-size:14.5px;border-radius:999px;padding:9px 17px;border:1px solid var(--line);outline:none;transition:all .2s ease}
+input{background:rgba(4,20,25,.68);color:var(--ink)}
+input:focus,textarea:focus,select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(75,227,181,.18)}
+button{
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  color:#04241d;border-color:var(--gold);font-weight:800;cursor:pointer;
+  box-shadow:0 6px 20px rgba(75,227,181,.24);
+}
+button:hover{filter:brightness(1.06);transform:translateY(-1px)}
+button:active{transform:translateY(0)}
+
+.tool-pill{
+  font-size:13px;padding:8px 14px;
+  background:rgba(75,227,181,.09);color:var(--gold-bright);
+  border:1px solid var(--line);border-radius:999px;cursor:pointer;font-weight:700;
+  box-shadow:none;display:inline-flex;align-items:center;gap:6px;
+}
+.tool-pill:hover{background:rgba(75,227,181,.18);border-color:var(--gold)}
+.tool-pill input{display:none}
+
+/* الشاشة الأولى العريضة */
+.hero-grid{
+  display:grid;
+  grid-template-columns:1.08fr 1.12fr;
+  gap:20px;
+  align-items:stretch;
+  margin-bottom:22px;
+}
+@media (max-width:940px){
+  .hero-grid{grid-template-columns:1fr}
+}
+
+.luxury-card{
+  position:relative;
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:20px;
+  padding:22px;
+  backdrop-filter:blur(16px);
+  box-shadow:var(--glow);
+  overflow:hidden;
+}
+.luxury-card::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  border-radius:20px;
+  padding:1px;
+  background:linear-gradient(135deg, rgba(255,244,168,.55), rgba(88,200,255,.18) 45%, rgba(75,227,181,.42));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+}
+
+.wheel-stage{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 48%, rgba(20,168,140,.34), rgba(14,72,96,.68) 62%, rgba(4,19,24,.96));
+  border-color:rgba(75,227,181,.48);
+}
+.stage-tag{
+  font-size:12.5px;letter-spacing:.4px;color:var(--gold-bright);
+  border:1px solid var(--line-strong);background:rgba(75,227,181,.12);
+  padding:4px 14px;border-radius:999px;margin-bottom:8px;font-weight:700;
+}
+#wheel{
+  width:min(100%, 430px);
+  height:auto;
+  aspect-ratio:1/1;
+  display:block;
+  margin:0 auto;
+}
+.planet-strip{
+  display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin-top:12px;
+}
+.planet-chip{
+  font-size:12px;padding:4px 10px;border-radius:999px;
+  background:rgba(4,20,25,.66);border:1px solid rgba(110,255,214,.32);color:var(--ink);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.planet-dot{width:8px;height:8px;border-radius:50%;display:inline-block}
+
+.identity-stage{
+  display:flex;flex-direction:column;justify-content:space-between;text-align:right;
+  background:
+    radial-gradient(120% 85% at 88% 12%, rgba(255,216,102,.22), transparent 58%),
+    radial-gradient(95% 75% at 15% 88%, rgba(75,227,181,.16), transparent 62%),
+    linear-gradient(155deg, rgba(28,36,68,.78), rgba(6,22,30,.92));
+  border-color:rgba(255,224,130,.46);
+}
+.identity-stage .card-starfield{
+  position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 18%, rgba(255,244,168,.92), transparent),
+    radial-gradient(1.2px 1.2px at 28% 34%, rgba(134,255,224,.88), transparent),
+    radial-gradient(2px 2px at 76% 16%, rgba(255,244,168,.96), transparent),
+    radial-gradient(1.3px 1.3px at 84% 48%, rgba(184,240,255,.88), transparent),
+    radial-gradient(1.6px 1.6px at 62% 74%, rgba(255,244,168,.9), transparent),
+    radial-gradient(1.1px 1.1px at 38% 82%, rgba(134,255,224,.82), transparent),
+    radial-gradient(1.8px 1.8px at 91% 84%, rgba(255,244,168,.92), transparent);
+  animation:starPulse 4.2s ease-in-out infinite alternate;
+}
+@keyframes starPulse{
+  0%{opacity:.65;filter:drop-shadow(0 0 2px rgba(255,232,133,.2))}
+  100%{opacity:1;filter:drop-shadow(0 0 8px rgba(134,255,224,.45))}
+}
+.identity-stage > *:not(.card-starfield){
+  position:relative;z-index:1;
+}
+.date-kicker{
+  display:inline-flex;align-items:center;gap:8px;
+  color:var(--gold-bright);font-size:13.5px;font-weight:800;
+  padding:5px 14px;border-radius:999px;
+  background:rgba(75,227,181,.12);
+  border:1px solid rgba(120,255,214,.42);
+  box-shadow:0 0 18px rgba(75,227,181,.14);
+}
+.lux-stickers-row{
+  display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 6px;
+}
+.lux-sticker{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:5px 12px;border-radius:999px;
+  font-size:12px;font-weight:800;
+  color:#fff8d6;
+  background:linear-gradient(135deg, rgba(255,232,133,.16), rgba(75,227,181,.12));
+  border:1px solid rgba(255,232,133,.36);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.18);
+}
+.real-calendar-strip{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-bottom:12px;
+}
+@media (max-width:640px){.real-calendar-strip{grid-template-columns:1fr}}
+.cal-fact-box{
+  background:rgba(4,20,25,.64);
+  border:1px solid rgba(120,255,214,.28);
+  border-radius:12px;
+  padding:10px 12px;
+}
+.cal-fact-box small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:2px}
+.cal-fact-box strong{display:block;color:#fff8d6;font-size:13.5px;font-weight:800}
+h1{
+  font-family:"Aref Ruqaa",serif;
+  font-size:clamp(34px,4vw,52px);
+  font-weight:700;line-height:1.22;margin:6px 0 4px;
+  background:linear-gradient(180deg,#fff9e6 10%, var(--gold) 95%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.orn-wide{
+  height:1px;width:100%;margin:12px 0 14px;
+  background:linear-gradient(90deg, transparent, var(--gold), rgba(75,227,181,.2));
+}
+.cosmic-badges{
+  display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:14px;
+}
+@media (max-width:520px){.cosmic-badges{grid-template-columns:1fr}}
+.c-badge{
+  background:rgba(4,20,25,.56);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 14px;
+}
+.c-badge small{display:block;color:var(--dim);font-size:12px;margin-bottom:3px}
+.c-badge strong{font-size:16px;color:var(--gold-bright);font-weight:800}
+
+.stats-horizontal{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:9px;
+  margin-top:6px;
+}
+@media (max-width:600px){.stats-horizontal{grid-template-columns:repeat(2,1fr)}}
+.stat-tile{
+  background:linear-gradient(180deg, rgba(88,255,208,.16), rgba(4,20,25,.58));
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:12px 8px;
+  text-align:center;
+}
+.stat-tile b{display:block;font-size:clamp(19px,2.2vw,25px);font-weight:800;color:var(--gold-bright)}
+.stat-tile span{display:block;font-size:12px;color:var(--dim);margin-top:3px}
+
+.countdown-banner{
+  margin-top:14px;
+  padding:12px 16px;
+  border-radius:12px;
+  border:1px solid var(--line-strong);
+  background:linear-gradient(90deg, rgba(75,227,181,.18), rgba(12,56,64,.72));
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  color:var(--gold-bright);font-size:15.5px;font-weight:700;
+}
+
+/* شبكات متناظرة وموحدة لجميع الفقرات */
+.unified-two-col{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:20px;
+  margin-bottom:22px;
+  align-items:stretch;
+}
+@media (max-width:900px){.unified-two-col{grid-template-columns:1fr}}
+
+/* فقرة رسالة السماء وأمنية العام والملصقات الاحتفالية */
+.wish-spotlight-card{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  text-align:center;
+  background:
+    radial-gradient(95% 75% at 50% 10%, rgba(168,120,255,.22), transparent 62%),
+    radial-gradient(80% 60% at 85% 85%, rgba(255,145,200,.14), transparent 65%),
+    linear-gradient(155deg, rgba(36,24,72,.82), rgba(7,18,34,.94));
+  border-color:rgba(192,156,255,.52);
+}
+.wish-spotlight-grid{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  width:100%;
+  height:100%;
+}
+.wish-quote-panel{
+  width:100%;
+  background:rgba(4,20,25,.62);
+  border:1px solid rgba(120,255,214,.28);
+  border-radius:14px;
+  padding:16px 20px;
+  text-align:right;
+}
+.wish-panel-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:10px;
+}
+.wish-center-sticker{
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  padding:5px 14px;
+  border-radius:10px;
+  font-size:12.5px;
+  font-weight:800;
+  color:#fff8d6;
+  background:rgba(255,232,133,.14);
+  border:1px solid rgba(255,232,133,.36);
+}
+.sticker-ribbon{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:8px;
+  margin-top:12px;
+}
+@media (max-width:520px){.sticker-ribbon{grid-template-columns:1fr}}
+.sticker-chip{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  padding:8px 12px;
+  border-radius:10px;
+  font-size:12.5px;
+  font-weight:700;
+  color:#fff8d6;
+  background:rgba(75,227,181,.11);
+  border:1px solid rgba(120,255,214,.32);
+  transition:transform .2s ease, border-color .2s ease;
+}
+.sticker-chip:hover{
+  transform:translateY(-2px);
+  border-color:var(--gold);
+}
+.celebrate-burst-btn{
+  padding:12px 22px;
+  font-size:14.5px;
+  border-radius:12px;
+  background:linear-gradient(180deg, var(--gold-bright), var(--gold));
+  color:#04241d;
+  border-color:var(--gold);
+  box-shadow:0 8px 24px rgba(75,227,181,.26);
+}
+
+/* قسم مفتاح الحظ ورسالة الكواكب لعامك */
+.oracle-card{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  text-align:right;
+  background:
+    radial-gradient(90% 70% at 12% 15%, rgba(255,188,92,.22), transparent 60%),
+    radial-gradient(80% 70% at 90% 85%, rgba(255,122,102,.14), transparent 65%),
+    linear-gradient(135deg, rgba(58,34,26,.78), rgba(8,20,28,.92));
+  border-color:rgba(255,196,107,.5);
+}
+.oracle-layout{
+  display:flex;
+  flex-direction:column;
+  gap:14px;
+  height:100%;
+  justify-content:space-between;
+}
+.oracle-message-box{
+  background:rgba(4,20,25,.64);
+  border:1px solid rgba(255,232,133,.32);
+  border-radius:14px;
+  padding:15px 17px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:12px;
+}
+.oracle-message-box h4{
+  margin:0 0 6px;
+  font-size:16.5px;
+  color:#fff6c2;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.oracle-message-box p{
+  margin:0;
+  font-size:14.2px;
+  line-height:1.78;
+  color:var(--ink);
+}
+.oracle-pillars{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+@media (max-width:520px){.oracle-pillars{grid-template-columns:1fr}}
+.pillar-tile{
+  background:rgba(4,20,25,.58);
+  border:1px solid rgba(120,255,214,.28);
+  border-radius:12px;
+  padding:11px 13px;
+}
+.pillar-tile small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:3px}
+.pillar-tile strong{display:block;color:var(--gold-bright);font-size:14px;font-weight:800}
+
+/* بطاقة الذكريات والرسائل الملهمة للعام الجديد */
+.memories-card{
+  margin-bottom:22px;
+  text-align:right;
+  background:
+    radial-gradient(90% 70% at 85% 15%, rgba(244,114,182,.18), transparent 60%),
+    radial-gradient(85% 70% at 15% 85%, rgba(56,189,248,.16), transparent 65%),
+    linear-gradient(135deg, rgba(46,22,56,.76), rgba(6,20,30,.90));
+  border-color:rgba(248,150,204,.46);
+}
+.memories-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-bottom:14px;
+}
+@media (max-width:900px){
+  .memories-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:560px){
+  .memories-grid{grid-template-columns:1fr}
+}
+.memory-tile{
+  background:rgba(4,20,25,.62);
+  border:1px solid rgba(135,255,218,.30);
+  border-radius:14px;
+  padding:16px;
+  transition:transform .2s ease, border-color .2s ease;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  gap:10px;
+  min-height:175px;
+}
+.memory-tile:hover{
+  transform:translateY(-2px);
+  border-color:var(--accent-star);
+}
+.memory-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:8px;
+}
+.memory-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  font-size:12px;
+  font-weight:800;
+  color:#fff6c2;
+  background:rgba(255,236,139,.14);
+  border:1px solid rgba(255,236,139,.34);
+  padding:3px 10px;
+  border-radius:10px;
+}
+.memory-del-btn{
+  padding:4px 10px;
+  font-size:12px;
+  border-radius:10px;
+  background:rgba(255,110,110,.12);
+  color:#ffb4b4;
+  border:1px solid rgba(255,110,110,.35);
+  box-shadow:none;
+}
+.memory-del-btn:hover{
+  background:rgba(255,110,110,.24);
+  border-color:#ff8a8a;
+  color:#fff;
+  transform:none;
+}
+.memory-tile h4{
+  margin:0 0 6px;
+  font-size:16px;
+  color:var(--gold-bright);
+}
+.memory-tile p{
+  margin:0;
+  font-size:13.8px;
+  line-height:1.7;
+  color:var(--ink);
+}
+.memory-composer{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  align-items:center;
+  background:rgba(4,20,25,.54);
+  border:1px dashed var(--line);
+  border-radius:14px;
+  padding:12px 14px;
+}
+.memory-composer input{
+  flex:1;
+  min-width:210px;
+  border-radius:12px;
+}
+.memory-composer button{
+  border-radius:12px;
+}
+
+/* صف البرج والتاريخ بالعرض */
+.insights-row{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:20px;
+  margin-bottom:22px;
+  text-align:right;
+  align-items:stretch;
+}
+@media (max-width:900px){.insights-row{grid-template-columns:1fr}}
+.insights-row > .luxury-card{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+}
+.insights-row > .luxury-card:first-child{
+  background:
+    radial-gradient(95% 75% at 85% 15%, rgba(56,189,248,.22), transparent 62%),
+    linear-gradient(145deg, rgba(12,48,78,.80), rgba(5,18,28,.92));
+  border-color:rgba(96,205,255,.5);
+}
+.insights-row > .luxury-card:last-child{
+  background:
+    radial-gradient(95% 75% at 15% 15%, rgba(45,212,191,.20), transparent 62%),
+    linear-gradient(145deg, rgba(10,54,58,.80), rgba(4,18,24,.92));
+  border-color:rgba(94,234,212,.48);
+}
+
+.sec-header{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  border-bottom:1px solid var(--line);
+  padding-bottom:10px;margin-bottom:14px;
+}
+.sec-header h2,.sec-header h3{
+  margin:0;font-family:"Aref Ruqaa",serif;font-size:26px;color:var(--gold-bright);
+}
+.sec-pill{
+  font-size:12.5px;color:var(--gold);
+  background:rgba(75,227,181,.11);
+  border:1px solid var(--line);
+  padding:4px 12px;border-radius:999px;font-weight:700;
+}
+
+.like-dislike-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-bottom:12px;
+}
+@media (max-width:560px){.like-dislike-row{grid-template-columns:1fr}}
+.trait-box{
+  background:rgba(4,20,25,.54);
+  border:1px solid rgba(110,255,214,.28);
+  border-radius:12px;
+  padding:13px;
+}
+.trait-box h4{margin:0 0 6px;font-size:15px;color:var(--gold);display:flex;align-items:center;gap:6px}
+.trait-box p{margin:0;font-size:14px;line-height:1.7;color:var(--ink)}
+
+.fav-strip{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+}
+.fav-item{
+  background:rgba(75,227,181,.09);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:10px 10px;
+  text-align:center;
+}
+.fav-item small{display:block;color:var(--dim);font-size:11.5px;margin-bottom:2px}
+.fav-item strong{color:var(--gold-bright);font-size:13.5px}
+
+.events-list{margin:0;padding:0;list-style:none;display:grid;gap:9px}
+.events-list li{
+  background:rgba(4,20,25,.54);
+  border:1px solid rgba(110,255,214,.26);
+  border-radius:12px;
+  padding:10px 13px;
+  font-size:13.8px;line-height:1.65;
+}
+.ev-year{
+  display:inline-block;
+  font-weight:800;color:#04241d;
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  padding:1px 9px;border-radius:10px;font-size:12px;
+  margin-left:7px;
+}
+
+/* صندوق الهدايا العرضي */
+.gifts-card{
+  text-align:right;
+  background:
+    radial-gradient(95% 75% at 50% 10%, rgba(250,204,21,.16), transparent 62%),
+    radial-gradient(85% 75% at 15% 85%, rgba(168,85,247,.16), transparent 65%),
+    linear-gradient(145deg, rgba(24,34,62,.80), rgba(5,18,26,.92));
+  border-color:rgba(253,224,71,.45);
+}
+.gifts-layout{
+  display:grid;
+  grid-template-columns:.95fr 1.05fr;
+  gap:20px;
+  align-items:start;
+}
+@media (max-width:820px){.gifts-layout{grid-template-columns:1fr}}
+
+.kinds-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+}
+.kinds-grid button{
+  background:rgba(4,20,25,.60);color:var(--ink);
+  border:1px solid var(--line);
+  padding:10px 8px;font-size:13.5px;border-radius:14px;font-weight:700;
+  box-shadow:none;display:flex;flex-direction:column;align-items:center;gap:4px;
+}
+.kinds-grid button span{font-size:20px;line-height:1}
+.kinds-grid button[aria-pressed=true]{
+  border-color:var(--gold);
+  background:linear-gradient(180deg, rgba(75,227,181,.24), rgba(75,227,181,.08));
+  color:var(--gold-bright);
+  box-shadow:0 0 24px rgba(75,227,181,.2);
+}
+.gift-form-fields input,.gift-form-fields textarea{
+  width:100%;border-radius:15px;padding:12px 15px;
+  background:rgba(4,20,25,.66);color:var(--ink);
+  border:1px solid var(--line);font:inherit;font-size:15px;
+}
+.gift-form-fields textarea{min-height:102px;resize:vertical;margin-top:9px}
+.gift-form-fields .send{width:100%;margin-top:10px;padding:12px 20px;font-size:15.5px}
+#gh{margin:9px 0 0;color:var(--gold-bright);font-weight:700;min-height:1.4em;text-align:center}
+
+/* لوحة نرجس الخاصة */
+.dash{
+  margin-top:22px;
+  border:1px solid var(--gold);
+  background:var(--card-strong);
+  text-align:right;
+  display:none;
+}
+.dash.open{display:block}
+.dash-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.dash-controls select,.dash-controls input{
+  flex:1;min-width:180px;border-radius:13px;padding:9px 14px;font-size:14px;
+  background:rgba(4,17,21,.90);color:var(--ink);border:1px solid var(--line);
+}
+.dash-count{font-size:13.5px;color:var(--gold);margin-bottom:12px;font-weight:700}
+.gifts-masonry{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:13px;
+}
+@media (max-width:720px){.gifts-masonry{grid-template-columns:1fr}}
+.gift-card{
+  border:1px solid var(--line);border-radius:16px;padding:15px;
+  background:linear-gradient(180deg, rgba(11,54,60,.72), rgba(5,18,23,.92));
+  display:flex;flex-direction:column;justify-content:space-between;
+}
+.gift-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:7px}
+.gift-sender{font-weight:800;color:var(--gold-bright);font-size:16px}
+.gift-badge{font-size:12.5px;padding:3px 10px;border-radius:999px;background:rgba(75,227,181,.16);color:var(--gold);border:1px solid var(--line)}
+.gift-msg{margin:5px 0 11px;line-height:1.7;white-space:pre-line;color:var(--ink);font-size:14.5px}
+.gift-foot{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--dim);gap:8px;flex-wrap:wrap;border-top:1px solid rgba(75,227,181,.16);padding-top:9px}
+.mini-btn{padding:5px 12px;font-size:12px;border-radius:999px;box-shadow:none}
+.btn-ghost{background:transparent;color:var(--dim);border:1px solid var(--line);box-shadow:none}
+
+.secret-bar{margin-top:28px;display:flex;justify-content:center}
+.secret-trigger{
+  background:rgba(75,227,181,.09);border:1px dashed var(--line);
+  color:var(--gold-bright);font-size:13px;padding:8px 20px;border-radius:999px;cursor:pointer;box-shadow:none;
+}
+.secret-trigger:hover{border-color:var(--gold);background:rgba(75,227,181,.18)}
+
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,12,16,.88);backdrop-filter:blur(8px);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-backdrop.open{display:flex}
+.modal-box{width:100%;max-width:400px;background:#072127;border:1px solid var(--gold);border-radius:24px;padding:26px 20px;text-align:center;box-shadow:var(--glow)}
+.modal-box h3{margin:0 0 8px;font-family:"Aref Ruqaa",serif;font-size:28px;color:var(--gold-bright)}
+.modal-box p{margin:0 0 15px;color:var(--dim);font-size:14px}
+.modal-box input{width:100%;border-radius:13px;margin-bottom:13px;text-align:center}
+.modal-actions{display:flex;gap:10px;justify-content:center}
+
+.fly{position:fixed;top:-40px;z-index:25;pointer-events:none;animation:fall 3.2s ease-in forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.fly{animation-duration:.01s}}
+
+.songs-modal-box{
+  width:100%;max-width:640px;max-height:86vh;overflow-y:auto;
+  background:#072127;border:1px solid var(--gold);border-radius:24px;
+  padding:22px 20px;text-align:right;box-shadow:var(--glow);
+}
+.songs-tabs{
+  display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px;
+}
+.song-tab{
+  padding:8px 15px;border-radius:999px;font-size:13.5px;font-weight:700;
+  background:rgba(4,17,21,.78);color:var(--ink);border:1px solid var(--line);
+  cursor:pointer;box-shadow:none;
+}
+.song-tab.active{
+  background:linear-gradient(180deg,var(--gold-bright),var(--gold));
+  color:#04241d;border-color:var(--gold);
+}
+.song-list-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:14px;
+}
+@media (max-width:560px){.song-list-grid{grid-template-columns:1fr}}
+.song-item-btn{
+  width:100%;text-align:right;border-radius:15px;padding:11px 14px;
+  background:rgba(4,20,25,.64);color:var(--ink);border:1px solid var(--line);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:14px;font-weight:700;box-shadow:none;
+}
+.song-item-btn:hover{
+  border-color:var(--gold);background:rgba(75,227,181,.14);color:var(--gold-bright);
+}
+.song-item-btn.playing{
+  border-color:var(--gold);background:rgba(75,227,181,.22);color:var(--gold-bright);
+}
+.song-sub{font-size:11.5px;color:var(--dim);font-weight:400;display:block;margin-top:2px}
+.local-file-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:11px 14px;border-radius:15px;border:1px dashed var(--line-strong);
+  background:rgba(75,227,181,.08);margin-top:8px;
+}
+.local-file-bar input{display:none}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas>
+
+<div class="shell">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem">✦</div>
+      <div>
+        <span class="brand-title">سماء ميلادي</span>
+        <span class="brand-sub">إعداد م.م. نرجس باسم خلف</span>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <form id="f">
+        <input type="date" id="d" value="1995-01-19" aria-label="تاريخ الميلاد">
+        <button type="submit">اعرض الفلك</button>
+      </form>
+      <div class="music-box" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
+        <button type="button" class="tool-pill" id="openSongsModal">🎶 اختر أغنية</button>
+        <button type="button" class="tool-pill" id="mus">▶ تشغيل</button>
+        <button type="button" class="tool-pill" id="musStop" title="إيقاف">⏹</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- القسم الرئيسي بالعرض -->
+  <section class="hero-grid">
+    <div class="luxury-card wheel-stage">
+      <span class="stage-tag">القبة السماوية لحظة الميلاد</span>
+      <canvas id="wheel" width="430" height="430" role="img" aria-label="عجلة الأبراج ومرحلة القمر"></canvas>
+      <div class="planet-strip" id="planetStrip"></div>
+    </div>
+
+    <div class="luxury-card identity-stage">
+      <div class="card-starfield" aria-hidden="true"></div>
+      <div>
+        <div class="date-kicker">✦ الخريطة الفلكية والتقويم الشخصي ✨</div>
+        <div class="lux-stickers-row" aria-label="ملصقات فلكية">
+          <span class="lux-sticker">🪐 مرصد حقيقي</span>
+          <span class="lux-sticker">🌙 تقويم قمري وشمسي</span>
+          <span class="lux-sticker">⭐ نجوم الميلاد</span>
+          <span class="lux-sticker">🧭 إحداثيات البروج</span>
+        </div>
+        <h1 id="title"></h1>
+        <div class="orn-wide"></div>
+
+        <div class="cosmic-badges">
+          <div class="c-badge">
+            <small>طور القمر عند الولادة</small>
+            <strong id="out"></strong>
+          </div>
+          <div class="c-badge">
+            <small>البرج الشمسي ودرجته</small>
+            <strong id="sun"></strong>
+          </div>
+        </div>
+
+        <div class="real-calendar-strip" id="realCalendarFacts">
+          <div class="cal-fact-box">
+            <small>🗓️ التاريخ الهجري</small>
+            <strong id="hijriDateVal">—</strong>
+          </div>
+          <div class="cal-fact-box">
+            <small>☀️ الفصل الفلكي</small>
+            <strong id="seasonFactVal">—</strong>
+          </div>
+          <div class="cal-fact-box">
+            <small>🧭 الطول الشمسي</small>
+            <strong id="eclipticLonVal">—</strong>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="stats-horizontal" id="stats"></div>
+        <div class="countdown-banner" id="next"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- صف موحد ومربع: رسالة السماء ومفتاح الحظ لعامك -->
+  <section class="unified-two-col">
+    <div class="luxury-card wish-spotlight-card" id="wishSpotlight" aria-live="polite">
+      <div class="wish-spotlight-grid">
+        <div style="width:100%">
+          <div class="wish-quote-panel">
+            <div class="wish-panel-head">
+              <h3 style="margin:0;font-family:'Aref Ruqaa',serif;font-size:25px;color:var(--gold-bright)">رسالة السماء وأمنية العام 🌠</h3>
+              <span class="wish-center-sticker">🌙 أماني النجوم والهلال</span>
+            </div>
+            <p id="wishQuoteText" style="margin:0;font-size:15px;line-height:1.82;color:#fffdf2;font-weight:500"></p>
+          </div>
+          <div class="sticker-ribbon" aria-label="ملصقات أمنيات العام">
+            <span class="sticker-chip">🎈 فرحة متجددة</span>
+            <span class="sticker-chip">🌸 طمأنينة وسكينة</span>
+            <span class="sticker-chip">⭐ نجاح يتألق</span>
+            <span class="sticker-chip">🎀 هدايا ومحبة</span>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px;width:100%">
+          <button type="button" class="celebrate-burst-btn" id="burstBtn">🎆 أطلق احتفال النجوم والهدايا</button>
+          <span style="font-size:12px;color:var(--dim)">✨ انقري لإطلاق نثار النجوم والهدايا فوق السماء</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="luxury-card oracle-card" id="oracleSection" aria-live="polite">
+      <div class="sec-header">
+        <h2>مفتاح الحظ ورسالة الكواكب لعامك 🗝️✨</h2>
+        <span class="sec-pill">بطاقة إلهام متجددة</span>
+      </div>
+      <div class="oracle-layout">
+        <div class="oracle-message-box">
+          <div>
+            <h4>🌟 همسة العام الجديد</h4>
+            <p id="oracleQuoteBody">كل عام وأنتِ أكثر إشراقاً وثباتاً؛ اختاري بطاقة إلهام جديدة لتكتشفي رسالة لطيفة وطاقة إيجابية ترافق عامك القادم.</p>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button type="button" id="shuffleOracleBtn" style="border-radius:12px">✨ بطاقة إلهام جديدة</button>
+          </div>
+        </div>
+
+        <div class="oracle-pillars">
+          <div class="pillar-tile">
+            <small>👑 كلمة العام</small>
+            <strong id="oracleWordVal">تألّق وازدهار</strong>
+          </div>
+          <div class="pillar-tile">
+            <small>🍀 رمز الحظ</small>
+            <strong id="oracleCharmVal">نجمة الصباح ✦</strong>
+          </div>
+          <div class="pillar-tile">
+            <small>🌿 طاقة اليوم</small>
+            <strong id="oracleVibeVal">صفاء وامتنان</strong>
+          </div>
+          <div class="pillar-tile">
+            <small>🎁 هدية معنوية</small>
+            <strong id="oracleGiftVal">راحة بال وبشائر</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- صف البرج والتاريخ بالعرض -->
+  <section class="insights-row" id="zodiacPanel" aria-live="polite"></section>
+
+  <!-- بطاقات الذكريات والرسائل الملهمة للعام الجديد -->
+  <section class="luxury-card memories-card" id="memoriesSection" aria-live="polite">
+    <div class="sec-header">
+      <h2>دفتر ذكريات العام ولمساته 🌷</h2>
+      <span class="sec-pill">ذكريات وعبارات دافئة</span>
+    </div>
+    <div class="memories-grid" id="memoriesGrid"></div>
+    <div class="memory-composer">
+      <input type="text" id="customMemoryTitle" placeholder="عنوان البطاقة (اختياري، مثل: أمنية العام)" maxlength="45" style="max-width:240px">
+      <input type="text" id="customMemoryInput" placeholder="أضف عبارة أو ذكرى جميلة لبطاقة العام..." maxlength="160">
+      <button type="button" id="addMemoryBtn">إضافة بطاقة 🌼</button>
+    </div>
+  </section>
+
+  <!-- صندوق الهدايا بالعرض -->
+  <section class="luxury-card gifts-card">
+    <div class="sec-header">
+      <h2>صندوق الهدايا والتهاني 🎁</h2>
+      <span class="sec-pill">رسالتك تصل وتبقى محفوظة</span>
+    </div>
+    <div class="gifts-layout">
+      <div>
+        <p style="margin:0 0 11px;color:var(--dim);font-size:14.5px">اختر رمز هديتك المفضل لإرسالها مع باقة من التهاني:</p>
+        <div class="kinds-grid" id="kinds">
+          <button type="button" data-k="وردة" data-e="🌹" aria-pressed="true"><span>🌹</span>وردة</button>
+          <button type="button" data-k="حلويات" data-e="🍰" aria-pressed="false"><span>🍰</span>حلويات</button>
+          <button type="button" data-k="كلام لطيف" data-e="💌" aria-pressed="false"><span>💌</span>كلام لطيف</button>
+          <button type="button" data-k="أمنية" data-e="✨" aria-pressed="false"><span>✨</span>أمنية</button>
+        </div>
+      </div>
+      <div class="gift-form-fields">
+        <input id="gn" placeholder="اسمك الكريم (أو اتركه فارغاً)" maxlength="40">
+        <textarea id="gm" placeholder="اكتب تهنئتك أو أمنيتك الجميلة هنا..." maxlength="400"></textarea>
+        <button type="button" class="send" id="gs">إرسال الهدية الآن ✨</button>
+        <p id="gh"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- لوحة نرجس الخاصة -->
+  <section class="luxury-card dash" id="dash">
+    <div class="sec-header">
+      <h2>لوحة نرجس الخاصة 👑</h2>
+      <div style="display:flex;gap:8px">
+        <button type="button" class="mini-btn" id="refreshGifts">تحديث الرسائل</button>
+        <button type="button" class="mini-btn btn-ghost" id="lockDash">قفل اللوحة</button>
+      </div>
+    </div>
+    <div class="dash-controls">
+      <input id="searchGifts" placeholder="ابحث باسم المرسل أو نص الرسالة...">
+      <select id="filterType">
+        <option value="all">جميع أنواع الهدايا</option>
+        <option value="rose">🌹 وردة</option>
+        <option value="cake">🍰 حلويات</option>
+        <option value="message">💌 كلام لطيف</option>
+        <option value="wish">✨ أمنية</option>
+      </select>
+    </div>
+    <div class="dash-count" id="dashCount"></div>
+    <div class="gifts-masonry" id="giftsList"></div>
+  </section>
+
+  <div class="secret-bar">
+    <button type="button" class="secret-trigger" id="secretTrigger">🔐 لوحة نرجس الخاصة</button>
+  </div>
+</div>
+
+<!-- نافذة قائمة الأغاني -->
+<div class="modal-backdrop" id="songsModal" role="dialog" aria-modal="true" aria-labelledby="songsModalTitle">
+  <div class="songs-modal-box">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
+      <h3 id="songsModalTitle" style="margin:0;font-family:'Aref Ruqaa',serif;font-size:26px;color:var(--gold-bright)">ألحان أعياد الميلاد 🎂</h3>
+      <button type="button" class="mini-btn btn-ghost" id="closeSongsModal">إغلاق ✕</button>
+    </div>
+    <p id="nowPlayingLabel" style="margin:6px 0 0;color:var(--gold);font-size:13.5px;font-weight:700">اختاري لحن عيد ميلاد من القائمة التالية لتشغيله مباشرة:</p>
+
+    <div class="songs-tabs" id="songsTabs">
+      <button type="button" class="song-tab active" data-cat="all">كل الألحان</button>
+      <button type="button" class="song-tab" data-cat="joy">مبهج واحتفالي</button>
+      <button type="button" class="song-tab" data-cat="warm">دافئ وشاعري</button>
+    </div>
+
+    <div id="songsSections"></div>
+
+    <div class="local-file-bar">
+      <span style="font-size:13px;color:var(--ink)">أو اختاري أغنية من جهازك مباشرة:</span>
+      <label class="tool-pill">📁 اختر ملف صوتي من الجهاز<input type="file" id="song" accept="audio/*"></label>
+    </div>
+  </div>
+</div>
+
+<!-- نافذة رمز الدخول -->
+<div class="modal-backdrop" id="pinModal" role="dialog" aria-modal="true" aria-labelledby="pinTitle">
+  <div class="modal-box">
+    <h3 id="pinTitle">لوحة نرجس الخاصة</h3>
+    <p>أدخلي رمز الدخول الخاص بكِ لفتح صندوق التهاني</p>
+    <input type="password" id="pinInput" placeholder="رمز الدخول" maxlength="30" autocomplete="off">
+    <div class="modal-actions">
+      <button type="button" id="pinSubmit">دخول</button>
+      <button type="button" class="btn-ghost" id="pinCancel">إلغاء</button>
+    </div>
+    <p id="pinErr" style="color:#ff8a8a;margin-top:10px;min-height:18px"></p>
+  </div>
+</div>
+
+<script>
+const sk=document.getElementById("sky"),sg=sk.getContext("2d");
+const wc=document.getElementById("wheel"),wg=wc.getContext("2d");
+const dpr=Math.min(devicePixelRatio||1,2);
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let stars=[],shootingStars=[],phase=null,bodies=[],alpha=1,ww=430;
+
+function setup(){
+  sk.width=innerWidth*dpr;
+  sk.height=innerHeight*dpr;
+  const rectW=wc.getBoundingClientRect().width;
+  ww=(rectW&&rectW>80)?rectW:Math.min(430,innerWidth-64);
+  wc.width=ww*dpr;
+  wc.height=ww*dpr;
+  stars=Array.from({length:680},(_,idx)=>({
+    x:Math.random()*innerWidth,
+    y:Math.random()*innerHeight,
+    r:idx%22===0 ? (Math.random()*1.6+2.2) : (Math.random()*1.9+.55),
+    t:Math.random()*6.28,
+    sp:.032+Math.random()*.05,
+    dx:(Math.random()-.5)*.18,
+    dy:(Math.random()-.5)*.14,
+    hue:Math.random(),
+    bright:idx%8===0,
+    cross:idx%7===0
+  }));
+}
+addEventListener("resize",()=>{setup();if(phase!==null)drawWheel();});
+
+const rad=Math.PI/180;
+const norm=x=>((x%360)+360)%360;
+const val=(p,dd)=>p[0]+p[1]*dd;
+const SUN={w:[282.9404,4.70935e-5],a:1,e:[0.016709,-1.151e-9],M:[356.0470,0.9856002585]};
+const PLANETS=[
+  {name:"عطارد",col:"#d9deee",N:[48.3313,3.24587e-5],i:[7.0047,5e-8],w:[29.1241,1.01444e-5],a:0.387098,e:[0.205635,5.59e-10],M:[168.6562,4.0923344368]},
+  {name:"الزهرة",col:"#ffe7ad",N:[76.6799,2.4659e-5],i:[3.3946,2.75e-8],w:[54.8910,1.38374e-5],a:0.723330,e:[0.006773,-1.302e-9],M:[48.0052,1.6021302244]},
+  {name:"المريخ",col:"#ff7c5e",N:[49.5574,2.11081e-5],i:[1.8497,-1.78e-8],w:[286.5016,2.92961e-5],a:1.523688,e:[0.093405,2.516e-9],M:[18.6021,0.5240207766]},
+  {name:"المشتري",col:"#f3d3a4",N:[100.4542,2.76854e-5],i:[1.3030,-1.557e-7],w:[273.8777,1.64505e-5],a:5.20256,e:[0.048498,4.469e-9],M:[19.8950,0.0830853001]},
+  {name:"زحل",col:"#e6c473",N:[113.6634,2.3898e-5],i:[2.4886,-1.081e-7],w:[339.3939,2.97661e-5],a:9.55475,e:[0.055546,-9.499e-9],M:[316.9670,0.0334442282]}
+];
+const SIGNS=["الحمل","الثور","الجوزاء","السرطان","الأسد","العذراء","الميزان","العقرب","القوس","الجدي","الدلو","الحوت"];
+
+const ZODIAC_INFO={
+  "الحمل":{element:"ناري 🔥",ruler:"المريخ",loves:"المبادرة، المغامرات الجديدة، الصراحة المباشرة، التحديات الرياضية، والقيادة.",hates:"الانتظار الطويل، الروتين الممل، المراوغة، وتلقي الأوامر المتسلطة.",favorites:{color:"الأحمر القاني",stone:"الألماس",number:"9",day:"الثلاثاء"}},
+  "الثور":{element:"ترابي 🌿",ruler:"الزهرة",loves:"الاستقرار، الطعام الفاخر، الموسيقى الهادئة، الطبيعة، والإخلاص العميق.",hates:"التغييرات المفاجئة، الفوضى، الاستعجال، وعدم الأمان المادي أو العاطفي.",favorites:{color:"الأخضر الزمردي",stone:"الزمرد",number:"6",day:"الجمعة"}},
+  "الجوزاء":{element:"هوائي 🌬️",ruler:"عطارد",loves:"الحوارات الذكية، السفر، القراءة، التنوع، وتعلّم مهارات وأفكار جديدة.",hates:"العزلة، التكرار، القيود الصارمة، والأشخاص قليلي الفضول.",favorites:{color:"الأصفر المشرق",stone:"العقيق",number:"5",day:"الأربعاء"}},
+  "السرطان":{element:"مائي 🌊",ruler:"القمر",loves:"العائلة، الذكريات الدافئة، الأجواء المنزلية المريحة، والاهتمام الصادق.",hates:"القسوة، النقد الجارح، الغرباء المتطفلين، وإهمال المشاعر.",favorites:{color:"الفضي والأبيض اللؤلؤي",stone:"اللؤلؤ",number:"2",day:"الإثنين"}},
+  "الأسد":{element:"ناري 🔥",ruler:"الشمس",loves:"التقدير، الإبداع، الكرم، الأجواء الاحتفالية، والوفاء في الصداقة.",hates:"التجاهل، البخل، الخيانة، والتقليل من شأنه أو طموحه.",favorites:{color:"الذهبي والبرتقالي",stone:"الياقوت",number:"1",day:"الأحد"}},
+  "العذراء":{element:"ترابي 🌿",ruler:"عطارد",loves:"النظام، التفاصيل الدقيقة، مساعدة الآخرين، النظافة، والتخطيط المتقن.",hates:"الإهمال، العشوائية، الوعود الكاذبة، والمبالغة غير المنطقية.",favorites:{color:"الأزرق الداكن والبيج",stone:"الزفير",number:"5",day:"الأربعاء"}},
+  "الميزان":{element:"هوائي 🌬️",ruler:"الزهرة",loves:"الجمال والفن، العدالة، الانسجام، الشراكات الراقية، والأناقة.",hates:"الظلم، الصراخ والخلافات الحادة، الفظاظة، واتخاذ قرارات متسرعة.",favorites:{color:"الوردي والأزرق السماوي",stone:"الأوبال",number:"6",day:"الجمعة"}},
+  "العقرب":{element:"مائي 🌊",ruler:"بلوتو والمريخ",loves:"العمق، الأسرار، الولاء المطلق، البحث عن الحقيقة، وقوة الإرادة.",hates:"الكذب، السطحية، الخيانة، وكشف الخصوصيات.",favorites:{color:"الأسود والعنابي",stone:"التوباز",number:"8",day:"الثلاثاء"}},
+  "القوس":{element:"ناري 🔥",ruler:"المشتري",loves:"الحرية، الاستكشاف، الفلسفة، الضحك، والانطلاق بلا حدود.",hates:"التقييد، التفاصيل الخانقة، التشاؤم، والوعود المقيّدة للحرية.",favorites:{color:"البنفسجي الملكي",stone:"الفيروز",number:"3",day:"الخميس"}},
+  "الجدي":{element:"ترابي 🌿",ruler:"زحل",loves:"النجاح المهني، الانضباط، الطموح طويل المدى، التقاليد، والاعتماد على النفس.",hates:"الكسل، الاستهتار، التبذير، وعدم احترام الوقت والمسؤولية.",favorites:{color:"البني الداكن والرمادي",stone:"العقيق اليماني",number:"8",day:"السبت"}},
+  "الدلو":{element:"هوائي 🌬️",ruler:"أورانوس وزحل",loves:"الابتكار، الاستقلالية، القضايا الإنسانية، الأصدقاء الأوفياء، والأفكار المستقبلية.",hates:"التقليد الأعمى، القيود الاجتماعية، الوعود المكسورة، والملل.",favorites:{color:"الأزرق الكهربائي",stone:"الجمشت",number:"4",day:"السبت"}},
+  "الحوت":{element:"مائي 🌊",ruler:"نبتون والمشتري",loves:"الخيال، الموسيقى، الرومانسية، التعاطف، والهدوء الروحي.",hates:"القسوة، الواقعية الجافة، الضجيج المستمر، واستغلال طيبته.",favorites:{color:"الأخضر البحري والبنفسجي الفاتح",stone:"الأكوامارين",number:"7",day:"الخميس"}}
+};
+
+const ORACLE_CARDS = [
+  {
+    quote: "هذا العام يحمل لكِ أبواباً مفتوحة ومفاجآت مطمئنة؛ ثقي بحدسك الجميل وامضي بخطوات واثقة نحو ما يسعد قلبكِ.",
+    word: "تألّق وازدهار",
+    charm: "نجمة الصباح ✦",
+    vibe: "صفاء وامتنان",
+    gift: "راحة بال وبشائر"
+  },
+  {
+    quote: "تزهر الأشياء الجميلة حين تمنحينها وقتاً وهدوءاً؛ عامكِ القادم يجمع بين الإنجاز الهادئ واللحظات الدافئة مع من تحبّين.",
+    word: "سكينة وإبداع",
+    charm: "هلال الفضة 🌙",
+    vibe: "إلهام متجدد",
+    gift: "أمنية تتحقق بلطف"
+  },
+  {
+    quote: "كل تجربة مررتِ بها صقلت حضوركِ ومنحتكِ نوره الخاص؛ استقبلي عامكِ الجديد بقلب مطمئن وأحلام واسعة.",
+    word: "إشراقة وثبات",
+    charm: "زهرة اللوتس 🌸",
+    vibe: "بهجة وحضور",
+    gift: "فرص تليق بكِ"
+  }
+];
+let oracleIdx = 0;
+
+function solve(el,dd){
+  const M=norm(val(el.M,dd))*rad,e=val(el.e,dd);
+  let E=M+e*Math.sin(M)*(1+e*Math.cos(M));
+  for(let k=0;k<5;k++)E=E-(E-e*Math.sin(E)-M)/(1-e*Math.cos(E));
+  const xv=el.a*(Math.cos(E)-e),yv=el.a*Math.sqrt(1-e*e)*Math.sin(E);
+  return {v:Math.atan2(yv,xv),r:Math.hypot(xv,yv)};
+}
+function computeBodies(dd){
+  const S=solve(SUN,dd),sunLon=S.v+val(SUN.w,dd)*rad;
+  const xs=S.r*Math.cos(sunLon),ys=S.r*Math.sin(sunLon);
+  const list=[{name:"الشمس",col:"#ffd95e",lon:norm(sunLon/rad),big:true}];
+  for(const p of PLANETS){
+    const P=solve(p,dd),N=val(p.N,dd)*rad,inc=val(p.i,dd)*rad,vw=P.v+val(p.w,dd)*rad;
+    const xh=P.r*(Math.cos(N)*Math.cos(vw)-Math.sin(N)*Math.sin(vw)*Math.cos(inc));
+    const yh=P.r*(Math.sin(N)*Math.cos(vw)+Math.cos(N)*Math.sin(vw)*Math.cos(inc));
+    list.push({name:p.name,col:p.col,lon:norm(Math.atan2(yh+ys,xh+xs)/rad)});
+  }
+  return list.sort((a,b)=>a.lon-b.lon);
+}
+
+function drawWheel(){
+  const s=dpr*ww/400,C=200,TAU=Math.PI*2;
+  wg.setTransform(s,0,0,s,0,0);
+  wg.clearRect(0,0,400,400);
+  const pt=(lon,r)=>[C+r*Math.cos(Math.PI-lon*rad),C+r*Math.sin(Math.PI-lon*rad)];
+
+  const bgGlow=wg.createRadialGradient(C,C,40,C,C,195);
+  bgGlow.addColorStop(0,"rgba(28,158,132,.46)");
+  bgGlow.addColorStop(.55,"rgba(14,76,92,.72)");
+  bgGlow.addColorStop(.82,"rgba(6,24,30,.94)");
+  bgGlow.addColorStop(1,"rgba(3,14,18,0)");
+  wg.globalAlpha=alpha;
+  wg.fillStyle=bgGlow;
+  wg.beginPath();wg.arc(C,C,195,0,TAU);wg.fill();
+
+  wg.strokeStyle="#58ecc0";
+  [[188,1.5,.95],[182,.7,.45],[150,1.1,.7],[128,.6,.28],[72,.9,.45]].forEach(([r,lw,o])=>{
+    wg.lineWidth=lw;
+    wg.globalAlpha=o*alpha;
+    wg.beginPath();wg.arc(C,C,r,0,TAU);wg.stroke();
+  });
+
+  wg.globalAlpha=.6*alpha;
+  wg.lineWidth=1;
+  for(let d=0;d<360;d+=5){
+    const [x1,y1]=pt(d,188);
+    const [x2,y2]=pt(d,d%30===0?150:(d%10===0?179:184));
+    wg.beginPath();wg.moveTo(x1,y1);wg.lineTo(x2,y2);wg.stroke();
+  }
+
+  wg.textAlign="center";wg.textBaseline="middle";
+  for(let i=0;i<12;i++){
+    const midLon=i*30+15;
+    const [x,y]=pt(midLon,168);
+    wg.save();
+    wg.globalAlpha=Math.max(.85,alpha);
+    wg.fillStyle="rgba(8,52,58,0.88)";
+    wg.strokeStyle="#58ecc0";
+    wg.lineWidth=1.2;
+    wg.beginPath();
+    wg.arc(x,y,10.5,0,TAU);
+    wg.fill();
+    wg.stroke();
+
+    wg.translate(x,y);
+    wg.strokeStyle="#fff8d6";
+    wg.fillStyle="#fff8d6";
+    wg.lineWidth=1.8;
+    wg.lineCap="round";
+    wg.lineJoin="round";
+    const r=6.2;
+    wg.beginPath();
+    if(i===0){
+      wg.moveTo(-r*.8,-r*.2);wg.quadraticCurveTo(-r*.8,-r*.85,0,-r*.35);wg.lineTo(0,r*.82);
+      wg.moveTo(r*.8,-r*.2);wg.quadraticCurveTo(r*.8,-r*.85,0,-r*.35);
+    }else if(i===1){
+      wg.arc(0,r*.28,r*.52,0,TAU);wg.moveTo(-r*.65,-r*.55);wg.quadraticCurveTo(0,-r*.1,r*.65,-r*.55);
+    }else if(i===2){
+      wg.moveTo(-r*.65,-r*.7);wg.lineTo(r*.65,-r*.7);wg.moveTo(-r*.65,r*.7);wg.lineTo(r*.65,r*.7);
+      wg.moveTo(-r*.3,-r*.7);wg.lineTo(-r*.3,r*.7);wg.moveTo(r*.3,-r*.7);wg.lineTo(r*.3,r*.7);
+    }else if(i===3){
+      wg.arc(-r*.22,-r*.32,r*.38,Math.PI*.75,Math.PI*2.15,false);
+      wg.moveTo(r*.6,r*.32);wg.arc(r*.22,r*.32,r*.38,-Math.PI*.25,Math.PI*1.15,false);
+    }else if(i===4){
+      wg.arc(-r*.45,r*.42,r*.28,0,TAU);
+      wg.moveTo(-r*.18,r*.42);wg.quadraticCurveTo(-r*.25,-r*.75,r*.45,-r*.65);
+      wg.quadraticCurveTo(r*.85,-r*.55,r*.55,r*.25);wg.quadraticCurveTo(r*.45,r*.68,r*.88,r*.55);
+    }else if(i===5){
+      wg.moveTo(-r*.75,r*.65);wg.lineTo(-r*.75,-r*.55);wg.quadraticCurveTo(-r*.45,-r*.85,-r*.25,-r*.25);wg.lineTo(-r*.25,r*.65);
+      wg.moveTo(-r*.25,-r*.35);wg.quadraticCurveTo(r*.05,-r*.85,r*.22,-r*.25);wg.lineTo(r*.22,r*.65);
+      wg.moveTo(r*.22,-r*.35);wg.quadraticCurveTo(r*.65,-r*.85,r*.78,r*.45);
+    }else if(i===6){
+      wg.moveTo(-r*.8,r*.65);wg.lineTo(r*.8,r*.65);
+      wg.moveTo(-r*.8,r*.22);wg.lineTo(-r*.35,r*.22);
+      wg.moveTo(r*.35,r*.22);wg.arc(0,r*.22,r*.35,0,Math.PI,true);
+      wg.moveTo(r*.35,r*.22);wg.lineTo(r*.8,r*.22);
+    }else if(i===7){
+      wg.moveTo(-r*.75,r*.65);wg.lineTo(-r*.75,-r*.55);wg.quadraticCurveTo(-r*.45,-r*.85,-r*.28,-r*.25);wg.lineTo(-r*.28,r*.65);
+      wg.moveTo(-r*.28,-r*.35);wg.quadraticCurveTo(r*.02,-r*.85,r*.2,-r*.25);wg.lineTo(r*.2,r*.65);
+      wg.quadraticCurveTo(r*.2,r*.88,r*.75,r*.52);
+      wg.moveTo(r*.55,r*.35);wg.lineTo(r*.82,r*.52);wg.lineTo(r*.62,r*.78);
+    }else if(i===8){
+      wg.moveTo(-r*.72,r*.72);wg.lineTo(r*.72,-r*.72);
+      wg.moveTo(r*.12,-r*.72);wg.lineTo(r*.72,-r*.72);wg.lineTo(r*.72,-r*.12);
+      wg.moveTo(-r*.52,-r*.12);wg.lineTo(r*.12,r*.52);
+    }else if(i===9){
+      wg.moveTo(-r*.78,-r*.68);wg.lineTo(-r*.28,r*.62);wg.lineTo(r*.2,-r*.68);wg.lineTo(r*.2,r*.55);
+      wg.quadraticCurveTo(r*.2,r*.88,r*.72,r*.55);
+      wg.moveTo(r*.82,r*.38);wg.arc(r*.62,r*.38,r*.2,0,TAU);
+    }else if(i===10){
+      wg.moveTo(-r*.82,-r*.25);wg.lineTo(-r*.4,-r*.62);wg.lineTo(0,-r*.25);wg.lineTo(r*.4,-r*.62);wg.lineTo(r*.82,-r*.25);
+      wg.moveTo(-r*.82,r*.38);wg.lineTo(-r*.4,r*.02);wg.lineTo(0,r*.38);wg.lineTo(r*.4,r*.02);wg.lineTo(r*.82,r*.38);
+    }else{
+      wg.moveTo(-r*.68,-r*.72);wg.quadraticCurveTo(-r*.12,0,-r*.68,r*.72);
+      wg.moveTo(r*.68,-r*.72);wg.quadraticCurveTo(r*.12,0,r*.68,r*.72);
+      wg.moveTo(-r*.75,0);wg.lineTo(r*.75,0);
+    }
+    wg.stroke();
+    wg.restore();
+  }
+
+  wg.font='700 13px Tajawal,sans-serif';
+  const L=bodies.map(b=>{
+    const [x,y]=pt(b.lon,128),[lx,ly]=pt(b.lon,100);
+    return {b,x,y,lx,ly,w:wg.measureText(b.name).width+10};
+  });
+  for(let it=0;it<60;it++){
+    for(let i=0;i<L.length;i++)for(let j=i+1;j<L.length;j++){
+      const a=L[i],o2=L[j],dx=o2.lx-a.lx,dy=o2.ly-a.ly,ox=(a.w+o2.w)/2-Math.abs(dx),oy=18-Math.abs(dy);
+      if(ox>0&&oy>0){
+        if(oy<ox){const sy=(dy>=0?1:-1)*oy/2;a.ly-=sy;o2.ly+=sy;}
+        else{const sx=(dx>=0?1:-1)*ox/2;a.lx-=sx;o2.lx+=sx;}
+      }
+    }
+    L.forEach(o=>{
+      const dx=o.lx-C,dy=o.ly-C,d=Math.hypot(dx,dy)||1,m=Math.min(123,Math.max(85,d))/d;
+      o.lx=C+dx*m;o.ly=C+dy*m;
+    });
+  }
+  L.forEach(o=>{
+    const b=o.b,r=b.big?8:5.3,dx=o.lx-o.x,dy=o.ly-o.y,d=Math.hypot(dx,dy)||1;
+    const gr=wg.createRadialGradient(o.x,o.y,0,o.x,o.y,r*3.5);
+    gr.addColorStop(0,b.col);gr.addColorStop(1,"rgba(0,0,0,0)");
+    wg.globalAlpha=alpha*.6;wg.fillStyle=gr;wg.beginPath();wg.arc(o.x,o.y,r*3.5,0,TAU);wg.fill();
+    wg.globalAlpha=alpha*.45;wg.strokeStyle=b.col;wg.lineWidth=1;wg.beginPath();wg.moveTo(o.x,o.y);wg.lineTo(o.lx-dx/d*11,o.ly-dy/d*11);wg.stroke();
+    wg.globalAlpha=alpha;wg.fillStyle=b.col;wg.beginPath();wg.arc(o.x,o.y,r,0,TAU);wg.fill();
+    wg.fillStyle="#fff";wg.fillText(b.name,o.lx,o.ly);
+  });
+
+  const R=41,k=Math.cos(2*Math.PI*phase),f=(1-k)/2;
+  const gr=wg.createRadialGradient(C,C,R*.8,C,C,70);
+  gr.addColorStop(0,"rgba(255,244,214,"+((.26+.36*f)*alpha)+")");
+  gr.addColorStop(1,"rgba(255,244,214,0)");
+  wg.globalAlpha=1;wg.fillStyle=gr;wg.beginPath();wg.arc(C,C,70,0,TAU);wg.fill();
+  wg.save();wg.translate(C,C);wg.globalAlpha=alpha;
+  wg.fillStyle="#181f3d";wg.beginPath();wg.arc(0,0,R,0,TAU);wg.fill();
+  if(phase>.5)wg.scale(-1,1);
+  wg.fillStyle="#fbf3dc";wg.beginPath();wg.moveTo(0,-R);
+  wg.arc(0,0,R,-Math.PI/2,Math.PI/2,false);
+  if(k>0)wg.ellipse(0,0,R*k,R,0,Math.PI/2,-Math.PI/2,true);
+  else wg.ellipse(0,0,R*-k,R,0,Math.PI/2,Math.PI*1.5,false);
+  wg.fill();wg.restore();
+}
+
+function frame(){
+  sg.setTransform(dpr,0,0,dpr,0,0);
+  sg.clearRect(0,0,innerWidth,innerHeight);
+
+  for(const s of stars){
+    if(!still){
+      s.t+=s.sp;s.x+=s.dx;s.y+=s.dy;
+      if(s.x<0)s.x=innerWidth;if(s.x>innerWidth)s.x=0;
+      if(s.y<0)s.y=innerHeight;if(s.y>innerHeight)s.y=0;
+    }
+    const tw=(s.bright?.72:.45)+.55*Math.abs(Math.sin(s.t));
+    const starCol=s.hue>.66?"#fff3a1":(s.hue>.33?"#86ffe0":"#b8f0ff");
+    const haloCol=s.hue>.66?"rgba(255,236,128,":(s.hue>.33?"rgba(110,255,214,":"rgba(130,225,255,");
+    if(s.bright){
+      const gr=sg.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*5.2);
+      gr.addColorStop(0,haloCol+(tw*.48)+")");
+      gr.addColorStop(1,haloCol+"0)");
+      sg.globalAlpha=1;sg.fillStyle=gr;sg.beginPath();sg.arc(s.x,s.y,s.r*5.2,0,Math.PI*2);sg.fill();
+    }
+    sg.globalAlpha=Math.min(1,tw*1.12);
+    sg.fillStyle=starCol;
+    sg.beginPath();sg.arc(s.x,s.y,s.r,0,Math.PI*2);sg.fill();
+    if(s.cross&&tw>.58){
+      const ray=s.r*(s.bright?6.2:4.2);
+      sg.strokeStyle=s.hue>.66?"rgba(255,245,165,.92)":"rgba(165,255,236,.88)";
+      sg.lineWidth=s.bright?1.25:.9;
+      sg.beginPath();
+      sg.moveTo(s.x-ray,s.y);sg.lineTo(s.x+ray,s.y);
+      sg.moveTo(s.x,s.y-ray);sg.lineTo(s.x,s.y+ray);
+      sg.stroke();
+    }
+  }
+
+  if(!still&&Math.random()<.024&&shootingStars.length<3){
+    shootingStars.push({
+      x:Math.random()*innerWidth*.85+innerWidth*.1,
+      y:Math.random()*innerHeight*.35,
+      vx:-6-Math.random()*4,
+      vy:3+Math.random()*2.5,
+      life:1
+    });
+  }
+  for(let i=shootingStars.length-1;i>=0;i--){
+    const sh=shootingStars[i];
+    sh.x+=sh.vx;sh.y+=sh.vy;sh.life-=.022;
+    if(sh.life<=0){shootingStars.splice(i,1);continue;}
+    const grad=sg.createLinearGradient(sh.x,sh.y,sh.x-sh.vx*10,sh.y-sh.vy*10);
+    grad.addColorStop(0,`rgba(180,255,228,${sh.life})`);
+    grad.addColorStop(1,"rgba(180,255,228,0)");
+    sg.globalAlpha=1;sg.strokeStyle=grad;sg.lineWidth=1.6;
+    sg.beginPath();sg.moveTo(sh.x,sh.y);sg.lineTo(sh.x-sh.vx*10,sh.y-sh.vy*10);sg.stroke();
+  }
+
+  requestAnimationFrame(frame);
+}
+
+function phaseName(p){
+  if(p<.03||p>.97)return "محاق (قمر جديد)";
+  if(p<.22)return "هلال متزايد";
+  if(p<.28)return "تربيع أول";
+  if(p<.47)return "أحدب متزايد";
+  if(p<.53)return "بدر (قمر كامل)";
+  if(p<.72)return "أحدب متناقص";
+  if(p<.78)return "تربيع أخير";
+  return "هلال متناقص";
+}
+
+function escapeHtml(str){
+  return String(str||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+}
+
+function renderOracleCard(){
+  const card=ORACLE_CARDS[oracleIdx % ORACLE_CARDS.length];
+  const bodyEl=document.getElementById("oracleQuoteBody");
+  const wordEl=document.getElementById("oracleWordVal");
+  const charmEl=document.getElementById("oracleCharmVal");
+  const vibeEl=document.getElementById("oracleVibeVal");
+  const giftEl=document.getElementById("oracleGiftVal");
+  if(bodyEl) bodyEl.textContent=card.quote;
+  if(wordEl) wordEl.textContent=card.word;
+  if(charmEl) charmEl.textContent=card.charm;
+  if(vibeEl) vibeEl.textContent=card.vibe;
+  if(giftEl) giftEl.textContent=card.gift;
+}
+
+const shuffleOracleBtn=document.getElementById("shuffleOracleBtn");
+if(shuffleOracleBtn){
+  shuffleOracleBtn.addEventListener("click",()=>{
+    oracleIdx=(oracleIdx+1)%ORACLE_CARDS.length;
+    renderOracleCard();
+    rain("✨");
+  });
+}
+renderOracleCard();
+
+function updateWishSpotlight(signName, pName){
+  const textEl=document.getElementById("wishQuoteText");
+  if(textEl){
+    textEl.textContent=`تحت سماء مولود برج ${signName} وفي ضوء ${pName}، يكتب لكِ هذا العام فصلاً أكثر رقةً وبهاءً؛ مليئاً بالسكينة العميقة، والخطوات الواثقة، والبشائر التي تلامس القلب وتجعل كل حلم قريب المنال.`;
+  }
+}
+
+async function renderZodiacAndHistory(y,m,d,signName){
+  const panel=document.getElementById("zodiacPanel");
+  if(!panel)return;
+  const z=ZODIAC_INFO[signName];
+  const dateObj=new Date(y,m-1,d);
+  const weekday=dateObj.toLocaleDateString("ar-EG",{weekday:"long"});
+  const monthDayLabel=dateObj.toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
+
+  let html="";
+  if(z){
+    html+=`
+      <article class="luxury-card">
+        <div class="sec-header">
+          <h3>شخصية برج ${escapeHtml(signName)} ✨</h3>
+          <span class="sec-pill">${escapeHtml(z.element)} • الحاكم: ${escapeHtml(z.ruler)}</span>
+        </div>
+        <div class="like-dislike-row">
+          <div class="trait-box">
+            <h4>💛 ماذا يحب؟</h4>
+            <p>${escapeHtml(z.loves)}</p>
+          </div>
+          <div class="trait-box">
+            <h4>⚡ ماذا يكره؟</h4>
+            <p>${escapeHtml(z.hates)}</p>
+          </div>
+        </div>
+        <div class="fav-strip">
+          <div class="fav-item"><small>🎨 اللون المفضل</small><strong>${escapeHtml(z.favorites.color)}</strong></div>
+          <div class="fav-item"><small>💎 حجر الحظ</small><strong>${escapeHtml(z.favorites.stone)}</strong></div>
+          <div class="fav-item"><small>🔢 الرقم المفضل</small><strong>${escapeHtml(z.favorites.number)}</strong></div>
+          <div class="fav-item"><small>📅 اليوم المفضل</small><strong>${escapeHtml(z.favorites.day)}</strong></div>
+        </div>
+      </article>
+    `;
+  }
+
+  html+=`
+    <article class="luxury-card" id="historyCard">
+      <div class="sec-header">
+        <h3>في مثل يوم ميلادك 📜</h3>
+        <span class="sec-pill">${escapeHtml(weekday)} • ${escapeHtml(monthDayLabel)}</span>
+      </div>
+      <div id="historyContent"><p style="color:var(--dim);margin:0">جاري استحضار أبرز أحداث يوم ${escapeHtml(monthDayLabel)} عبر التاريخ...</p></div>
+    </article>
+  `;
+  panel.innerHTML=html;
+
+  const mm=String(m).padStart(2,"0");
+  const dd=String(d).padStart(2,"0");
+  const histEl=document.getElementById("historyContent");
+  if(!histEl)return;
+  try{
+    const res=await fetch(`https://ar.wikipedia.org/api/rest_v1/feed/onthisday/events/${mm}/${dd}`);
+    if(!res.ok)throw new Error("no-wiki");
+    const data=await res.json();
+    const events=(data.events||[]).slice(0,5);
+    if(!events.length){
+      histEl.innerHTML=`<p style="color:var(--dim);margin:0">وُلدت في يوم ${escapeHtml(weekday)} الموافق ${escapeHtml(monthDayLabel)} ${y}، وكان يوماً استثنائياً ببصمتك الخاصة.</p>`;
+      return;
+    }
+    const exactYear=events.find(e=>Number(e.year)===Number(y));
+    let listHtml="";
+    if(exactYear){
+      listHtml+=`<li style="border-color:var(--gold)"><span class="ev-year">عام ميلادك ${exactYear.year}</span>${escapeHtml(exactYear.text)}</li>`;
+    }
+    listHtml+=events.filter(e=>Number(e.year)!==Number(y)).slice(0,4).map(ev=>
+      `<li><span class="ev-year">${escapeHtml(ev.year)} م</span>${escapeHtml(ev.text)}</li>`
+    ).join("");
+    histEl.innerHTML=`<ul class="events-list">${listHtml}</ul>`;
+  }catch(err){
+    histEl.innerHTML=`<p style="color:var(--dim);margin:0">وُلدت في يوم <b>${escapeHtml(weekday)}</b> الموافق ${escapeHtml(monthDayLabel)} عام ${y}.</p>`;
+  }
+}
+
+function getAstronomicalSeason(m,d){
+  const md=m*100+d;
+  if(md>=320 && md<621) return "الربيع الفلكي 🌸";
+  if(md>=621 && md<922) return "الصيف الفلكي ☀️";
+  if(md>=922 && md<1221) return "الخريف الفلكي 🍂";
+  return "الشتاء الفلكي ❄️";
+}
+
+function getHijriDateLabel(y,m,d){
+  try{
+    const dt=new Date(Date.UTC(y,m-1,d,12));
+    return new Intl.DateTimeFormat("ar-SA-u-ca-islamic",{
+      day:"numeric",month:"long",year:"numeric",timeZone:"UTC"
+    }).format(dt);
+  }catch(e){
+    return "تقويم هجري";
+  }
+}
+
+function show(){
+  const v=document.getElementById("d").value;
+  if(!v)return;
+  const [y,m,d]=v.split("-").map(Number);
+  const cycle=29.530588853;
+  const days=(Date.UTC(y,m-1,d,12)-Date.UTC(2000,0,6,18,14))/86400000;
+  phase=((days%cycle)+cycle)%cycle/cycle;
+  bodies=computeBodies((Date.UTC(y,m-1,d,12)-Date.UTC(1999,11,31,0))/86400000);
+  alpha=1;
+  setup();
+  drawWheel();
+
+  const fmt=n=>Math.round(n).toLocaleString("ar-EG");
+  document.getElementById("title").textContent=new Date(y,m-1,d).toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
+  const pName=phaseName(phase);
+  document.getElementById("out").textContent=pName+" ("+fmt(phase*100)+"٪)";
+  const sun=bodies.find(b=>b.big);
+  const signIndex=Math.floor(sun.lon/30)%12;
+  const signName=SIGNS[signIndex];
+  const degreeInSign=(sun.lon%30).toFixed(1);
+  document.getElementById("sun").textContent=`برج ${signName} (${degreeInSign}°)`;
+
+  const hijriEl=document.getElementById("hijriDateVal");
+  const seasonEl=document.getElementById("seasonFactVal");
+  const eclipticEl=document.getElementById("eclipticLonVal");
+  if(hijriEl) hijriEl.textContent=getHijriDateLabel(y,m,d);
+  if(seasonEl) seasonEl.textContent=getAstronomicalSeason(m,d);
+  if(eclipticEl) eclipticEl.textContent=`${sun.lon.toFixed(1)}° دائرة البروج`;
+
+  updateWishSpotlight(signName, pName);
+
+  document.getElementById("planetStrip").innerHTML=bodies.map(b=>{
+    const pSign=SIGNS[Math.floor(b.lon/30)];
+    return `<span class="planet-chip"><i class="planet-dot" style="background:${b.col}"></i>${b.name}: ${pSign}</span>`;
+  }).join("");
+
+  renderZodiacAndHistory(y,m,d,signName);
+
+  const t=new Date(),now=Date.UTC(t.getFullYear(),t.getMonth(),t.getDate());
+  const lived=Math.round((now-Date.UTC(y,m-1,d))/86400000);
+  let next=Date.UTC(t.getFullYear(),m-1,d);
+  if(next<now)next=Date.UTC(t.getFullYear()+1,m-1,d);
+  const left=Math.round((next-now)/86400000);
+  const st=document.getElementById("stats"),nx=document.getElementById("next");
+  if(lived<0){st.innerHTML="";nx.style.display="none";return;}
+  nx.style.display="flex";
+  const items=[
+    [lived,"يوم عشته"],
+    [lived/cycle,"دورة قمر وبدر"],
+    [lived*100000,"نبضة قلب تقريباً"],
+    [lived*8,"ساعة نوم تقريباً"]
+  ];
+  st.innerHTML=items.map(i=>`<div class="stat-tile"><b>${fmt(i[0])}</b><span>${i[1]}</span></div>`).join("");
+  nx.innerHTML=left===0
+    ?"<span>🎉 اليوم هو عيد ميلادك السعيد!</span><span>🎂</span>"
+    :`<span>العد التنازلي لعيد ميلادك القادم</span><span>باقي ${fmt(left)} يوم 🎂</span>`;
+}
+
+const WA='';
+const SB_URL='https://vsczaitgnjylpjjkxenh.supabase.co';
+const SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZzY3phaXRnbmp5bHBqamt4ZW5oIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUwMzA5MTgsImV4cCI6MjExMDYwNjkxOH0.jHWXS5Qt2Nxkk7swKM4Y_Lya6iOGYiIcFB1G7KGhJQc';
+const ADMIN_PIN='1010nn1010bb';
+const TYPES={'وردة':'rose','حلويات':'cake','كلام لطيف':'message','أمنية':'wish'};
+const TYPE_META={
+  rose:{label:'وردة',emoji:'🌹'},
+  cake:{label:'حلويات',emoji:'🍰'},
+  message:{label:'كلام لطيف',emoji:'💌'},
+  wish:{label:'أمنية',emoji:'✨'}
+};
+
+const SONG_LIBRARY = [
+  { id: "bday_happy_classic", cat: "joy", artist: "لحن عيد ميلاد", title: "سنة حلوة يا جميل — احتفالي", tag: "مبهج",
+    quote: "«لحن بهجة وانطلاق لليلة ميلاد مميزة»", tempo: 0.45,
+    melody: [[261.63,.75],[261.63,.25],[293.66,1.0],[261.63,1.0],[349.23,1.0],[329.63,2.0],[261.63,.75],[261.63,.25],[293.66,1.0],[261.63,1.0],[392.00,1.0],[349.23,2.0],[261.63,.75],[261.63,.25],[523.25,1.0],[440.00,1.0],[349.23,1.0],[329.63,1.0],[293.66,1.8],[466.16,.75],[466.16,.25],[440.00,1.0],[349.23,1.0],[392.00,1.0],[349.23,2.2]],
+    chords: [[130.81,196.00,261.63,329.63],[174.61,220.00,261.63,349.23],[196.00,246.94,293.66,392.00],[130.81,196.00,261.63,329.63]] },
+  { id: "bday_sparkle", cat: "joy", artist: "لحن عيد ميلاد", title: "شموع الفرح والنجوم", tag: "احتفالي",
+    quote: "«إيقاع مشرق يليق بالتهاني والضحكات»", tempo: 0.44,
+    melody: [[392.00,.7],[440.00,.7],[523.25,.9],[587.33,1.1],[523.25,.7],[440.00,.7],[392.00,1.3],[523.25,.7],[587.33,.7],[659.25,1.2],[587.33,1.5]],
+    chords: [[130.81,196.00,261.63,329.63],[174.61,220.00,261.63,349.23],[196.00,246.94,293.66,392.00],[130.81,196.00,261.63,329.63]] },
+  { id: "bday_golden_wish", cat: "joy", artist: "لحن عيد ميلاد", title: "أمنية ذهبية لعام جديد", tag: "متفائل",
+    quote: "«نغمة خفيفة تفتح باب البدايات السعيدة»", tempo: 0.48,
+    melody: [[329.63,.75],[392.00,.75],[440.00,1.0],[523.25,1.2],[493.88,.75],[440.00,.75],[392.00,1.4],[440.00,.8],[523.25,.8],[587.33,1.1],[523.25,1.6]],
+    chords: [[130.81,196.00,261.63,329.63],[174.61,220.00,261.63,349.23],[196.00,246.94,293.66,392.00],[130.81,196.00,261.63,329.63]] },
+  { id: "bday_warm_piano", cat: "warm", artist: "لحن عيد ميلاد", title: "بيانو دافئ لذكرى الميلاد", tag: "هادئ وراقي",
+    quote: "«مقطوعة بيانو ناعمة تمنح اللحظة سكينة وجمالاً»", tempo: 0.58,
+    melody: [[293.66,.9],[349.23,.9],[440.00,1.2],[523.25,1.5],[466.16,.9],[440.00,.9],[392.00,1.6],[349.23,.9],[440.00,.9],[523.25,1.3],[440.00,1.8]],
+    chords: [[146.83,220.00,293.66,349.23],[174.61,220.00,261.63,349.23],[233.08,293.66,349.23,466.16],[146.83,220.00,293.66,349.23]] },
+  { id: "bday_moonlight_cake", cat: "warm", artist: "لحن عيد ميلاد", title: "سماء القمر وهدية العمر", tag: "شاعري",
+    quote: "«أوتار لطيفة تنسجم مع أجواء السماء والنجوم»", tempo: 0.6,
+    melody: [[261.63,.9],[329.63,.9],[392.00,1.2],[493.88,1.5],[440.00,.9],[392.00,.9],[329.63,1.7],[293.66,.9],[329.63,.9],[392.00,1.2],[329.63,1.9]],
+    chords: [[130.81,196.00,261.63,329.63],[174.61,220.00,261.63,349.23],[196.00,246.94,293.66,392.00],[130.81,196.00,261.63,329.63]] },
+  { id: "bday_sweet_memory", cat: "warm", artist: "لحن عيد ميلاد", title: "ذكرى حلوة تبقى في القلب", tag: "رقيق",
+    quote: "«لحن شاعري يرافق قراءة التهاني والأمنيات»", tempo: 0.56,
+    melody: [[349.23,.85],[392.00,.85],[440.00,1.1],[523.25,1.4],[493.88,.85],[440.00,.85],[392.00,1.5],[349.23,.85],[392.00,.85],[440.00,1.1],[349.23,1.8]],
+    chords: [[174.61,220.00,261.63,349.23],[130.81,196.00,261.63,329.63],[196.00,246.94,293.66,392.00],[174.61,220.00,261.63,349.23]] }
+];
+
+const CAT_LABELS = {
+  joy: "🎉 ألحان مبهجة واحتفالية",
+  warm: "🕯️ ألحان دافئة وشاعرية"
+};
+
+let currentSongId = SONG_LIBRARY[0].id;
+let activeCat = "all";
+let ac = null, master = null, musicOn = false, timer = null, audioEl = null;
+
+function playPianoNote(freq, startTime, dur, vel) {
+  if (!ac || !master || !musicOn) return;
+  const o1 = ac.createOscillator(), o2 = ac.createOscillator(), g = ac.createGain(), subG = ac.createGain();
+  o1.type = 'triangle';
+  o2.type = 'sine';
+  o1.frequency.setValueAtTime(freq, startTime);
+  o2.frequency.setValueAtTime(freq * 2, startTime);
+  subG.gain.value = 0.16;
+  g.gain.setValueAtTime(0.0001, startTime);
+  g.gain.linearRampToValueAtTime(vel, startTime + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0008, startTime + dur + 0.6);
+  o1.connect(g);o2.connect(subG);subG.connect(g);g.connect(master);
+  o1.start(startTime);o2.start(startTime);o1.stop(startTime + dur + 0.7);o2.stop(startTime + dur + 0.7);
+}
+
+function playStringPad(freqs, startTime, dur) {
+  if (!ac || !master || !musicOn) return;
+  freqs.forEach(f => {
+    const o = ac.createOscillator(), g = ac.createGain(), flt = ac.createBiquadFilter();
+    o.type = 'sawtooth';
+    o.frequency.setValueAtTime(f, startTime);
+    flt.type = 'lowpass';
+    flt.frequency.setValueAtTime(650, startTime);
+    g.gain.setValueAtTime(0.0001, startTime);
+    g.gain.linearRampToValueAtTime(0.048, startTime + dur * 0.35);
+    g.gain.exponentialRampToValueAtTime(0.0005, startTime + dur + 0.35);
+    o.connect(flt);flt.connect(g);g.connect(master);
+    o.start(startTime);o.stop(startTime + dur + 0.45);
+  });
+}
+
+function stopMusic() {
+  musicOn = false;
+  clearTimeout(timer);
+  if (audioEl) { audioEl.pause(); }
+  if (master && ac) {
+    try { master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.04); } catch (e) {}
+  }
+}
+
+function startSongById(songId) {
+  currentSongId = songId;
+  stopMusic();
+  if (audioEl && audioEl.src) {
+    audioEl.pause();
+    audioEl = null;
+  }
+  const tr = SONG_LIBRARY.find(s => s.id === songId) || SONG_LIBRARY[0];
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  ac = ac || new AC();
+  if (ac.state === 'suspended') ac.resume();
+  master = ac.createGain();
+  master.gain.setValueAtTime(0.24, ac.currentTime);
+  const dl = ac.createDelay();
+  dl.delayTime.value = 0.35;
+  const fb = ac.createGain();
+  fb.gain.value = 0.3;
+  const wet = ac.createGain();
+  wet.gain.value = 0.25;
+  master.connect(ac.destination);
+  master.connect(dl);dl.connect(fb);fb.connect(dl);dl.connect(wet);wet.connect(ac.destination);
+
+  musicOn = true;
+  const loop = () => {
+    if (!musicOn) return;
+    let t = ac.currentTime + 0.08;
+    const totalDur = tr.melody.reduce((acc, [, b]) => acc + b * tr.tempo, 0);
+    const barDur = totalDur / tr.chords.length;
+    tr.chords.forEach((ch, idx) => {
+      playStringPad(ch, t + idx * barDur, barDur);
+    });
+    tr.melody.forEach(([f, b]) => {
+      const d = b * tr.tempo;
+      playPianoNote(f, t, d, 0.45);
+      t += d;
+    });
+    timer = setTimeout(loop, (totalDur + 1.2) * 1000);
+  };
+  loop();
+  setMus(true);
+  updateNowPlayingUI();
+  renderSongsSections();
+}
+
+const musBtn = document.getElementById('mus');
+const musStopBtn = document.getElementById('musStop');
+const songsModal = document.getElementById('songsModal');
+const openSongsModalBtn = document.getElementById('openSongsModal');
+const closeSongsModalBtn = document.getElementById('closeSongsModal');
+const nowPlayingLabel = document.getElementById('nowPlayingLabel');
+
+function getActiveSongLabel() {
+  if (audioEl && audioEl._customName) return "ملف صوتي: " + audioEl._customName;
+  const tr = SONG_LIBRARY.find(s => s.id === currentSongId) || SONG_LIBRARY[0];
+  return tr.title + " — " + tr.artist;
+}
+
+function updateNowPlayingUI() {
+  const lbl = getActiveSongLabel();
+  nowPlayingLabel.textContent = (musicOn || (audioEl && !audioEl.paused))
+    ? ("جاري التشغيل الآن: " + lbl)
+    : ("الأغنية المحددة: " + lbl);
+  openSongsModalBtn.textContent = "🎶 اختر أغنية";
+}
+
+function setMus(on) {
+  musBtn.textContent = on ? '⏸ إيقاف مؤقت' : '▶ تشغيل';
+  updateNowPlayingUI();
+}
+
+musBtn.onclick = () => {
+  if (audioEl) {
+    if (!audioEl.paused) { audioEl.pause(); setMus(false); }
+    else { audioEl.play().catch(() => {}); setMus(true); }
+    return;
+  }
+  if (musicOn) {
+    stopMusic();
+    setMus(false);
+  } else {
+    startSongById(currentSongId);
+  }
+};
+
+musStopBtn.onclick = () => {
+  stopMusic();
+  setMus(false);
+};
+
+openSongsModalBtn.onclick = () => {
+  renderSongsSections();
+  updateNowPlayingUI();
+  songsModal.classList.add('open');
+};
+
+closeSongsModalBtn.onclick = () => songsModal.classList.remove('open');
+songsModal.addEventListener('click', e => {
+  if (e.target === songsModal) songsModal.classList.remove('open');
+});
+
+document.querySelectorAll('#songsTabs .song-tab').forEach(tab => {
+  tab.onclick = () => {
+    activeCat = tab.dataset.cat;
+    document.querySelectorAll('#songsTabs .song-tab').forEach(t => t.classList.toggle('active', t === tab));
+    renderSongsSections();
+  };
+});
+
+function renderSongsSections() {
+  const container = document.getElementById('songsSections');
+  const cats = activeCat === 'all' ? ['joy', 'warm'] : [activeCat];
+  container.innerHTML = cats.map(catKey => {
+    const items = SONG_LIBRARY.filter(s => s.cat === catKey);
+    return `
+      <div style="margin-bottom:14px">
+        <div style="font-size:15px;font-weight:800;color:var(--gold-bright);margin-bottom:8px">${CAT_LABELS[catKey]}</div>
+        <div class="song-list-grid">
+          ${items.map(s => {
+            const isSel = (!audioEl || !audioEl.src) && s.id === currentSongId && musicOn;
+            return `
+              <button type="button" class="song-item-btn ${isSel ? 'playing' : ''}" data-song-id="${s.id}">
+                <div>
+                  <span>${escapeHtml(s.title)}</span>
+                  <span class="song-sub">${escapeHtml(s.artist)} • ${escapeHtml(s.tag)}</span>
+                  <span class="song-sub" style="color:var(--gold-bright);margin-top:4px">${escapeHtml(s.quote || '')}</span>
+                </div>
+                <span>${isSel ? '🔊' : '▶'}</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  container.querySelectorAll('.song-item-btn').forEach(btn => {
+    btn.onclick = () => {
+      startSongById(btn.dataset.songId);
+      songsModal.classList.remove('open');
+    };
+  });
+}
+
+document.getElementById('song').addEventListener('change', e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  stopMusic();
+  if (audioEl) { audioEl.pause(); URL.revokeObjectURL(audioEl.src); }
+  audioEl = new Audio(URL.createObjectURL(f));
+  audioEl._customName = f.name;
+  audioEl.loop = true;
+  audioEl.play().catch(() => {});
+  setMus(true);
+  songsModal.classList.remove('open');
+});
+
+updateNowPlayingUI();
+
+let kind={k:'وردة',e:'🌹'};
+const kb=document.querySelectorAll('#kinds button');
+kb.forEach(b=>b.onclick=()=>{
+  kb.forEach(x=>x.setAttribute('aria-pressed','false'));
+  b.setAttribute('aria-pressed','true');kind={k:b.dataset.k,e:b.dataset.e};
+});
+
+function rain(em){
+  for(let i=0;i<18;i++){
+    const s=document.createElement('span');s.className='fly';s.textContent=em;
+    s.style.left=Math.random()*95+'vw';s.style.animationDelay=Math.random()*1.2+'s';
+    s.style.fontSize=(22+Math.random()*20)+'px';
+    document.body.appendChild(s);setTimeout(()=>s.remove(),5000);
+  }
+}
+
+const burstBtnEl = document.getElementById("burstBtn");
+if (burstBtnEl) {
+  burstBtnEl.addEventListener("click", () => {
+    const burstStickers = ["🌟", "🎂", "🎈", "✨", "💖", "🎉"];
+    for (let i = 0; i < 24; i++) {
+      const em = burstStickers[i % burstStickers.length];
+      const s = document.createElement("span");
+      s.className = "fly";
+      s.textContent = em;
+      s.style.left = (Math.random() * 94) + "vw";
+      s.style.animationDelay = (Math.random() * 0.9) + "s";
+      s.style.fontSize = (24 + Math.random() * 20) + "px";
+      document.body.appendChild(s);
+      setTimeout(() => s.remove(), 4500);
+    }
+  });
+}
+
+const addMemoryBtn = document.getElementById("addMemoryBtn");
+const customMemoryTitle = document.getElementById("customMemoryTitle");
+const customMemoryInput = document.getElementById("customMemoryInput");
+const memoriesGrid = document.getElementById("memoriesGrid");
+const MEMORIES_STORAGE_KEY = "narjis_sky_memories_v1";
+
+const DEFAULT_MEMORIES = [
+  {
+    id: "def-1",
+    badge: "✨ ذكرى مضيئة",
+    title: "لحظة لا تُنسى",
+    text: "أجمل الأيام هي تلك التي تترك في القلب أثراً دافئاً وابتسامة تضيء كلما تذكّرناها."
+  },
+  {
+    id: "def-2",
+    badge: "🌸 رسالة لعامك",
+    title: "إشراقة جديدة",
+    text: "عام يمضي بخبرته وحكمته، وعام جديد يفتح ذراعيه لنجاحاتك وأيامك المطمئنة."
+  },
+  {
+    id: "def-3",
+    badge: "🎀 همسة محبة",
+    title: "أجمل التمنيات",
+    text: "دمتِ محاطة بمن يحبّونك بصدق، ودمتِ قريبة من كل حلم جميل يليق بكِ."
+  }
+];
+
+function readMemories() {
+  try {
+    const raw = localStorage.getItem(MEMORIES_STORAGE_KEY);
+    if (raw === null) {
+      localStorage.setItem(MEMORIES_STORAGE_KEY, JSON.stringify(DEFAULT_MEMORIES));
+      return [...DEFAULT_MEMORIES];
+    }
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [...DEFAULT_MEMORIES];
+  } catch (e) {
+    return [...DEFAULT_MEMORIES];
+  }
+}
+
+function writeMemories(list) {
+  try {
+    localStorage.setItem(MEMORIES_STORAGE_KEY, JSON.stringify(list));
+  } catch (e) {}
+}
+
+function renderMemories() {
+  if (!memoriesGrid) return;
+  const items = readMemories();
+  if (!items.length) {
+    memoriesGrid.innerHTML = '<p style="color:var(--dim);margin:0;grid-column:1/-1">لا توجد بطاقات حالياً — أضيفي بطاقة جديدة من الأسفل.</p>';
+    return;
+  }
+
+  memoriesGrid.innerHTML = items.map(item => `
+    <div class="memory-tile" data-mem-id="${escapeHtml(item.id)}">
+      <div>
+        <div class="memory-top">
+          <span class="memory-badge">${escapeHtml(item.badge || "🌼 بطاقة مضافة")}</span>
+          <button type="button" class="memory-del-btn" data-delete-mem="${escapeHtml(item.id)}" aria-label="حذف البطاقة">حذف</button>
+        </div>
+        <h4>${escapeHtml(item.title || "ذكرى وأمنية")}</h4>
+        <p>${escapeHtml(item.text || "")}</p>
+      </div>
+    </div>
+  `).join("");
+
+  memoriesGrid.querySelectorAll("[data-delete-mem]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-delete-mem");
+      const updated = readMemories().filter(m => String(m.id) !== String(targetId));
+      writeMemories(updated);
+      renderMemories();
+    });
+  });
+}
+
+if (addMemoryBtn && customMemoryInput && memoriesGrid) {
+  addMemoryBtn.addEventListener("click", () => {
+    const valText = customMemoryInput.value.trim();
+    const valTitle = customMemoryTitle ? customMemoryTitle.value.trim() : "";
+    if (!valText) return;
+    const current = readMemories();
+    current.unshift({
+      id: "mem-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      badge: "🌼 بطاقة مضافة",
+      title: valTitle || "ذكرى وأمنية",
+      text: valText
+    });
+    writeMemories(current);
+    renderMemories();
+    customMemoryInput.value = "";
+    if (customMemoryTitle) customMemoryTitle.value = "";
+    rain("🌼");
+  });
+
+  customMemoryInput.addEventListener("keydown", e => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      addMemoryBtn.click();
+    }
+  });
+}
+
+renderMemories();
+
+const LOCAL_GIFTS_KEY='narjis_sky_gifts_backup';
+const DELETED_GIFTS_KEY='narjis_sky_deleted_ids_v1';
+
+function readLocalGifts(){
+  try{ return JSON.parse(localStorage.getItem(LOCAL_GIFTS_KEY)||'[]'); }catch(e){ return []; }
+}
+
+function writeLocalGifts(arr){
+  try{ localStorage.setItem(LOCAL_GIFTS_KEY,JSON.stringify(arr)); }catch(e){}
+}
+
+function readDeletedIds(){
+  try{ return JSON.parse(localStorage.getItem(DELETED_GIFTS_KEY)||'[]').map(String); }catch(e){ return []; }
+}
+
+function addDeletedId(id){
+  try{
+    const cur=readDeletedIds();
+    const sId=String(id);
+    if(!cur.includes(sId)){
+      cur.push(sId);
+      localStorage.setItem(DELETED_GIFTS_KEY,JSON.stringify(cur));
+    }
+  }catch(e){}
+}
+
+function removeDeletedId(id){
+  try{
+    const sId=String(id);
+    const next=readDeletedIds().filter(x=>x!==sId);
+    localStorage.setItem(DELETED_GIFTS_KEY,JSON.stringify(next));
+  }catch(e){}
+}
+
+function saveLocalGift(item){
+  removeDeletedId(item.id);
+  const cur=readLocalGifts();
+  const exists=cur.some(x=>String(x.id)===String(item.id) || (x.sender_name===item.sender_name && x.message===item.message && x.created_at===item.created_at));
+  if(!exists){
+    cur.unshift(item);
+    writeLocalGifts(cur);
+  }
+}
+
+function mergeGifts(cloudList, localList){
+  const deleted=new Set(readDeletedIds());
+  const map=new Map();
+  const keyOf=g=>(g.id!==undefined && g.id!==null)
+    ? 'id:'+String(g.id)
+    : 'msg:'+(g.sender_name||'')+'|'+(g.message||'')+'|'+(g.created_at||'');
+
+  for(const g of (Array.isArray(cloudList)?cloudList:[])){
+    if(g.id!==undefined && g.id!==null && deleted.has(String(g.id))) continue;
+    map.set(keyOf(g), g);
+  }
+  for(const g of (Array.isArray(localList)?localList:[])){
+    if(g.id!==undefined && g.id!==null && deleted.has(String(g.id))) continue;
+    const k=keyOf(g);
+    const dupText=(Array.isArray(cloudList)?cloudList:[]).some(c=>
+      (c.sender_name||'')===(g.sender_name||'') && (c.message||'')===(g.message||'')
+    );
+    if(!map.has(k) && !dupText){
+      map.set(k, g);
+    }
+  }
+  return Array.from(map.values()).sort((a,b)=>new Date(b.created_at||0)-new Date(a.created_at||0));
+}
+
+async function syncPendingLocalGiftsToCloud(localList){
+  if(!Array.isArray(localList) || !localList.length) return;
+  for(const item of localList){
+    if(item && item.synced) continue;
+    try{
+      const payload={
+        sender_name: item.sender_name || 'مجهول',
+        gift_type: item.gift_type || 'message',
+        message: item.message || ''
+      };
+      if(item.created_at) payload.created_at = item.created_at;
+      const r=await fetch(SB_URL+'/rest/v1/sky_gifts',{
+        method:'POST',
+        headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Prefer:'return=minimal'},
+        body:JSON.stringify(payload)
+      });
+      if(r.ok){
+        item.synced=true;
+      }
+    }catch(e){}
+  }
+  writeLocalGifts(localList);
+}
+
+document.getElementById('gs').onclick=async()=>{
+  const n=document.getElementById('gn').value.trim(),m=document.getElementById('gm').value.trim(),h=document.getElementById('gh');
+  if(!m){h.textContent='اكتب كلمة حلوة أو أمنية أولاً 💛';return;}
+  const text=`هدية عيد ميلاد ${kind.e} ${kind.k}\n${m}${n?'\nمن: '+n:''}`;
+  rain(kind.e);
+  const createdAt=new Date().toISOString();
+  const giftId=Date.now();
+  const newGift={
+    id: giftId,
+    sender_name: n || 'مجهول',
+    gift_type: TYPES[kind.k],
+    message: m,
+    created_at: createdAt,
+    synced: false
+  };
+  saveLocalGift(newGift);
+  try{
+    const r=await fetch(SB_URL+'/rest/v1/sky_gifts',{
+      method:'POST',
+      headers:{'Content-Type':'application/json',apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Prefer:'return=minimal'},
+      body:JSON.stringify({sender_name:n||'مجهول',gift_type:TYPES[kind.k],message:m,created_at:createdAt})
+    });
+    if(r.ok){
+      newGift.synced=true;
+      saveLocalGift(newGift);
+      h.textContent='وصلت هديتك وبقيت محفوظة حتى بعد الخروج من الرابط 💛';
+      document.getElementById('gm').value='';
+      if(document.getElementById('dash').classList.contains('open'))loadGifts();
+      return;
+    }
+  }catch(err){}
+  if(WA){open('https://wa.me/'+WA+'?text='+encodeURIComponent(text),'_blank');h.textContent='شكراً! تم حفظ هديتك وجاري فتح واتساب 💛';}
+  else if(navigator.share){try{await navigator.share({text});h.textContent='وصلت هديتك وبقيت محفوظة 💛';}catch(err){h.textContent='تم حفظ هديتك 💛';}}
+  else{try{await navigator.clipboard.writeText(text);h.textContent='تم حفظ هديتك ونسخها 💛';}catch(err){h.textContent='تم حفظ هديتك 💛';}}
+};
+
+let allGifts=[];
+const pinModal=document.getElementById('pinModal');
+const pinInput=document.getElementById('pinInput');
+const pinErr=document.getElementById('pinErr');
+const dashEl=document.getElementById('dash');
+
+function openPinModal(){
+  pinErr.textContent='';
+  pinInput.value='';
+  pinModal.classList.add('open');
+  setTimeout(()=>pinInput.focus(),60);
+}
+function closePinModal(){
+  pinModal.classList.remove('open');
+}
+
+document.getElementById('secretTrigger').addEventListener('click',openPinModal);
+document.getElementById('pinCancel').addEventListener('click',closePinModal);
+pinModal.addEventListener('click',e=>{if(e.target===pinModal)closePinModal();});
+document.getElementById('lockDash').addEventListener('click',()=>{
+  dashEl.classList.remove('open');
+  sessionStorage.removeItem('narjis_unlocked');
+});
+
+async function verifyAndOpen(){
+  if(pinInput.value.trim()===ADMIN_PIN){
+    sessionStorage.setItem('narjis_unlocked','1');
+    closePinModal();
+    dashEl.classList.add('open');
+    dashEl.scrollIntoView({behavior:'smooth',block:'start'});
+    await loadGifts();
+  }else{
+    pinErr.textContent='رمز الدخول غير صحيح';
+  }
+}
+document.getElementById('pinSubmit').addEventListener('click',verifyAndOpen);
+pinInput.addEventListener('keydown',e=>{if(e.key==='Enter')verifyAndOpen();});
+
+async function loadGifts(){
+  const listEl=document.getElementById('giftsList');
+  listEl.innerHTML='<p style="color:var(--dim)">جاري جلب جميع الرسائل المحفوظة...</p>';
+  const localGifts=readLocalGifts();
+  await syncPendingLocalGiftsToCloud(localGifts);
+  try{
+    const res=await fetch(SB_URL+'/rest/v1/sky_gifts?select=*&order=created_at.desc',{
+      headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY, 'Cache-Control':'no-cache'}
+    });
+    if(!res.ok){
+      const errBody=await res.text().catch(()=>'');
+      throw new Error('HTTP '+res.status+' '+errBody);
+    }
+    const cloudGifts=await res.json();
+    allGifts=mergeGifts(cloudGifts, readLocalGifts());
+    writeLocalGifts(allGifts);
+    renderGifts();
+  }catch(err){
+    allGifts=mergeGifts([], readLocalGifts());
+    renderGifts();
+  }
+}
+
+function renderGifts(){
+  const q=document.getElementById('searchGifts').value.trim().toLowerCase();
+  const ft=document.getElementById('filterType').value;
+  const listEl=document.getElementById('giftsList');
+  const countEl=document.getElementById('dashCount');
+
+  const filtered=allGifts.filter(g=>{
+    const matchType=ft==='all'||g.gift_type===ft;
+    const hay=((g.sender_name||'')+' '+(g.message||'')).toLowerCase();
+    return matchType&&(!q||hay.includes(q));
+  });
+
+  countEl.textContent='عدد الرسائل الظاهرة: '+filtered.length+' من أصل '+allGifts.length;
+  if(!filtered.length){
+    listEl.innerHTML='<p style="color:var(--dim)">لا توجد رسائل مطابقة حالياً.</p>';
+    return;
+  }
+
+  listEl.innerHTML=filtered.map(g=>{
+    const meta=TYPE_META[g.gift_type]||{label:g.gift_type||'هدية',emoji:'🎁'};
+    const dt=g.created_at?new Date(g.created_at).toLocaleString('ar-EG',{dateStyle:'medium',timeStyle:'short'}):'';
+    return `
+      <div class="gift-card">
+        <div>
+          <div class="gift-head">
+            <span class="gift-sender">${escapeHtml(g.sender_name||'مجهول')}</span>
+            <span class="gift-badge">${meta.emoji} ${escapeHtml(meta.label)}</span>
+          </div>
+          <div class="gift-msg">${escapeHtml(g.message||'')}</div>
+        </div>
+        <div class="gift-foot">
+          <span>${escapeHtml(dt)}</span>
+          <div style="display:flex;gap:6px">
+            <button type="button" class="mini-btn" onclick="copyGift('${encodeURIComponent(g.message||'')}')">نسخ</button>
+            ${g.id!==undefined?`<button type="button" class="mini-btn btn-ghost" onclick="deleteGift('${encodeURIComponent(g.id)}')">حذف</button>`:''}
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+window.copyGift=async function(encoded){
+  try{await navigator.clipboard.writeText(decodeURIComponent(encoded));}catch(e){}
+};
+
+window.deleteGift=async function(encodedId){
+  const id=decodeURIComponent(encodedId);
+  addDeletedId(id);
+  try{
+    await fetch(SB_URL+'/rest/v1/sky_gifts?id=eq.'+encodeURIComponent(id),{
+      method:'DELETE',
+      headers:{apikey:SB_KEY,Authorization:'Bearer '+SB_KEY,Prefer:'return=minimal'}
+    });
+  }catch(e){}
+  allGifts=allGifts.filter(x=>String(x.id)!==String(id));
+  writeLocalGifts(allGifts);
+  renderGifts();
+};
+
+document.getElementById('refreshGifts').addEventListener('click',loadGifts);
+document.getElementById('searchGifts').addEventListener('input',renderGifts);
+document.getElementById('filterType').addEventListener('change',renderGifts);
+
+if(new URLSearchParams(location.search).get('narjis')==='1'){
+  if(sessionStorage.getItem('narjis_unlocked')==='1'){
+    dashEl.classList.add('open');
+    loadGifts();
+  }else{
+    openPinModal();
+  }
+}
+
+document.getElementById("f").addEventListener("submit",e=>{e.preventDefault();show();});
+setup();
+frame();
+show();
+</script>
+</body>
+</html>
